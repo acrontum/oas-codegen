@@ -1,9 +1,8 @@
 import { OpenAPIV3 } from 'openapi-types';
 import { ModelTypes, TypeGenTypes, methods, schemaTypeHints, validators } from './lib';
 
-export type ValueOf<T> = T[keyof T];
-export type SchemaComponent = ValueOf<ValueOf<OpenAPIV3.ComponentsObject>>;
-export type NonRefSchema =
+export type SchemaComponent =
+  | OpenAPIV3.ReferenceObject
   | OpenAPIV3.SchemaObject
   | OpenAPIV3.ResponseObject
   | OpenAPIV3.ParameterObject
@@ -13,6 +12,7 @@ export type NonRefSchema =
   | OpenAPIV3.SecuritySchemeObject
   | OpenAPIV3.LinkObject
   | OpenAPIV3.CallbackObject;
+export type NonRefSchema = Exclude<SchemaComponent, OpenAPIV3.ReferenceObject>;
 export type TypeGenType = (typeof TypeGenTypes)[keyof typeof TypeGenTypes];
 export type ModelType = (typeof ModelTypes)[keyof typeof ModelTypes];
 export type TypeGenRef = { tType: typeof TypeGenTypes.remoteRef | typeof TypeGenTypes.ref; name: string };
@@ -26,7 +26,7 @@ export interface TypeGenModel<T = SchemaComponent> {
   name: string;
   tType: TypeGenType;
   schema: T;
-  location: string;
+  location: string | null;
   type?: ModelType | string;
   enum?: string[];
   description?: string;
@@ -46,7 +46,7 @@ export interface TypeGenTypeField {
   type: ModelType | TypeGenSchemaRefString;
   validations: Validations;
   schema?: unknown;
-  location?: string;
+  location?: string | null;
   description?: string;
   subtype?: string;
   enum?: string[];
@@ -73,9 +73,9 @@ export interface TypeGenMethod {
   headerParams: TypeGenRef[];
   queryParams: TypeGenRef[];
   responses: TypeGenResponse[];
-  pathObject?: TypeGenRef;
-  headerObject?: TypeGenRef;
-  queryObject?: TypeGenRef;
+  pathObject?: TypeGenRef | null;
+  headerObject?: TypeGenRef | null;
+  queryObject?: TypeGenRef | null;
   requestBodies?: TypeGenBody[];
   description?: string;
   tags?: string[];
@@ -85,13 +85,13 @@ export interface TypeGenMethod {
 export interface TypeGenResponse {
   name: string;
   status: number;
-  payload: TypeGenRef;
+  payload: TypeGenRef | null;
   headers?: Record<string, TypeGenRef>;
-  type: TypeGenSchemaRefString;
+  type: TypeGenSchemaRefString | null;
   tType?: typeof TypeGenTypes.response | typeof TypeGenTypes.remoteRef;
   array?: boolean;
   description?: string;
-  contentType?: string;
+  contentType?: string | null;
 }
 
 export interface TypeGenBody {

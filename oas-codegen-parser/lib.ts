@@ -6,7 +6,9 @@ export const DEBUG = (m: any, p = { depth: null }) => {
 };
 
 export const camelCase = (str: string, firstCapital: boolean = false) => {
-  if (firstCapital) str = ' ' + str;
+  if (firstCapital) {
+    str = ' ' + str;
+  }
 
   return str.replace(/^([A-Z])|[\s-_](\w)/g, (_, p1, p2) => (p2 ? p2.toUpperCase() : p1.toLowerCase()));
 };
